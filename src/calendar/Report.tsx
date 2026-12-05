@@ -83,7 +83,7 @@ export function Report({ day, rh }: { day: Day; rh: number | null }) {
 
   return <div class="report">
     <section class="rcard">
-      <header class="card-head"><h4 class="card-title">Звіт зі Strava</h4><span class="card-aside label">{rep.name}</span></header>
+      <header class="card-head"><h4 class="card-title">Звіт про пробіжку</h4><span class="card-aside label">{rep.name}</span></header>
       <Stat value={rep.km.toFixed(2)} unit="км" caption="Дистанція" />
       <div class="rtiles">
         <Tile k="Час руху" v={mmss(rep.t)} />
@@ -120,7 +120,7 @@ export function Report({ day, rh }: { day: Day; rh: number | null }) {
     {hrs.length >= 2 && <section class="rcard">
       <header class="card-head"><h4 class="card-title">Пульс</h4><span class="card-aside label num">макс. коло {maxHr} · середній {rep.hr || "—"}</span></header>
       <LapBars rep={rep} val={l => l[2] || hLo} lo={hLo} hi={hHi} avg={rep.hr} label={`Пульс по колах: ${L.map(l => l[2] || "—").join(", ")}`} tip={l => `пульс ${l[2] || "—"}, ${fmtPace(lapPace(l))} /км`} />
-      <p class="label">Стеля легкого дня {ceil} · поріг {Z.thrHR} · {rep.hrz ? "зони посекундно з потоку Strava" : "зони по колах"}</p>
+      <p class="label">Стеля легкого дня {ceil} · поріг {Z.thrHR} · {rep.hrz ? "зони посекундно з потоку пульсу" : "зони по колах"}</p>
       <ZoneBars rows={hrRows(rep, Z)} />
     </section>}
 

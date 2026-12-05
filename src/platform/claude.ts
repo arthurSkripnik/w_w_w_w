@@ -4,7 +4,10 @@
 type Use = (name: string) => Promise<any>;
 const use: Use | null = (window as any).claude?.use ?? null;
 
-export const STRAVA = "Strava";
+/** The viewer's Claude Code connector: starts the scheduled task that syncs runs from Intervals.icu. */
+export const REMOTE = "Claude Code Remote";
+/** That scheduled task (not a secret: firing it needs the owner's own connector). */
+export const SYNC_TASK = "trig_01WognFaA53Zf1G8C9Gm1Rwg";
 
 export async function getDb(): Promise<any | null> {
   if (!use) return null;

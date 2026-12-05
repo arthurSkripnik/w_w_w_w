@@ -8,10 +8,11 @@ import "./styles/calendar.css";
 import "./styles/profile.css";
 import { Shell } from "./app/Shell";
 import { startData } from "./store/data";
+import { watchSync } from "./store/sync";
 import { getTheme, setTheme } from "./ui/theme";
 
 setTheme(getTheme());
 
-startData();
+startData().then(watchSync);
 
 render(<Shell />, document.getElementById("app")!);
