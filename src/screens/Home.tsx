@@ -3,7 +3,7 @@ import { Empty, Button, BigCount } from "../ui";
 import { dbState } from "../store/data";
 import { goal } from "../store/derived";
 import { fc, toRace } from "../store/home";
-import { sync, syncPlan } from "../store/strava";
+import { sync, syncPlan, lastSync } from "../store/sync";
 import { mmss, plural, dm } from "../domain/home";
 import { Board } from "../widgets/Board";
 
@@ -20,13 +20,15 @@ function Headline() {
 }
 
 function Sync() {
-  const s = sync.value;
+  const s = sync.value, L = lastSync.value;
+  const when = L && new Date(L.at).toLocaleString("uk-UA", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
   return <section class="hub-sync">
     <div class="btn-row">
       <Button disabled={s.busy} onClick={() => syncPlan(false)}>Синхронізувати план</Button>
       <a class="btn" data-v="link" href="#profile/data">Перерахунок і історія в Профілі</a>
     </div>
     {s.text && <p class={`status${s.ok === false ? " err" : ""}`} role="status">{s.text}</p>}
+    {L && <p class="label">COROS → Intervals.icu, остання синхронізація {when}: {L.text}</p>}
   </section>;
 }
 

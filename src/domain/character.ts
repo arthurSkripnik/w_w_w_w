@@ -117,7 +117,7 @@ export function perks(I: { today: string; days: Day[]; runs: Run[]; easy: EasyPt
   const tt = I.days.find(d => d.type === "tt5k"), race = I.days.find(d => d.type === "race"), dm = (iso: string) => iso.slice(8, 10) + "." + iso.slice(5, 7);
   const ref = I.refRace;
   return [
-    { ic: "/\\_/\\", n: "Півмарафонець", ok: ref?.type === "FastestHalfMarathon", s: ref?.type === "FastestHalfMarathon" ? `Найкращий півмарафон ${hms(ref.sec)}` : "Півмарафон у Strava" },
+    { ic: "/\\_/\\", n: "Півмарафонець", ok: ref?.type === "FastestHalfMarathon", s: ref?.type === "FastestHalfMarathon" ? `Найкращий півмарафон ${hms(ref.sec)}` : "Півмарафон у записах" },
     { ic: "====>", n: "Довгий 20+", ok: longAll >= 20, s: longAll >= 20 ? `Найдовша ${longAll.toFixed(1)} км` : `Поки ${longAll.toFixed(1)} з 20 км` },
     { ic: "#####", n: "Тиждень 80+ км", ok: wkMax >= 80, s: `Найбільший тиждень ${wkMax.toFixed(0)} км` },
     { ic: ">>", n: "Темп цілі", ok: fastRep, s: `Відрізок швидше ${pace(rp)} /км` },

@@ -8,7 +8,7 @@
 npm install
 npm run build      # tsc + vite → dist/index.html (один файл)
 ```
-dist/index.html публікується як артефакт (capabilities: db, user, mcp Strava list_activities).
+dist/index.html публікується як артефакт (capabilities: db, user, mcp «Claude Code Remote» [fire_trigger]).
 
 ## Структура
 ```
@@ -20,7 +20,9 @@ src/platform/claude.ts  єдине місце, що торкається window.
 src/data/schema.ts      схеми колекцій (Zod)
 src/domain/             чисті формули з v52: зони, структура сесій, розбір пробіжки, точність, навантаження/форма, аеробна база
 src/ui/                 базові елементи (index.tsx), chart() на Observable Plot (chart.ts), <Chart> (Chart.tsx)
-src/store/              data.ts (сигнали колекцій), derived.ts (похідні), actions.ts (усі записи), strava.ts (синхронізація)
+src/store/              data.ts (сигнали колекцій), derived.ts (похідні), actions.ts (усі записи), sync.ts (синхронізація)
+src/sync/               Intervals.icu → документи пробіжок (icu.ts, plan.ts), спільне для скрипта й тестів
+tools/icu-sync.ts       скрипт синхронізації, його запускає хмарне завдання
 src/styles/             @layer tokens → base → components → screens; tokens.css = 00-tokens.css з v52 без змін
 ```
 
@@ -41,7 +43,7 @@ node tools/migrate.ts <plan-app/src/js> <plan-state.json> <coach dir> <out dir>
 - `store/data.ts`: одна підписка `onSnapshot` на колекцію, документи перевіряються схемою, лежать у сигналах. Екрани базу не чіпають.
 - `store/derived.ts`: дні плану з тренуванням, пробіжкою, розбором і точністю; зони від порогу на дату; форма (втома 7 днів / 6 тижнів); аеробна база.
 - `store/actions.ts`: logDay, swapDays, setLevel, addInjury, updateInjury, setLayout, updateAthlete, addThreshold. Кожен запис проходить схему.
-- `store/strava.ts`: syncPlan (дні плану: кола, best efforts, факти з потоку), syncArchive (пробіжки з 18.12.2024 до плану, лише підсумки).
+- `store/sync.ts`: застосовує результати синхронізації з `sync/<час>` і просить завдання запуститися (див. «Синхронізація з COROS»).
 - Потік (stream) не зберігається: те, що з нього треба розбору (перші 40 хв довгої, дрейф, відрізки за потоком, час у зонах пульсу), пишеться в `runs.stream` при імпорті.
 
 Звірка з живим v52 (ті самі дані → ті самі числа). Дані користувача поза репозиторієм:
@@ -191,3 +193,21 @@ Rule: a thing that means the same everywhere is one component; screens pass size
 - A widget can give `how` (a small component): the board draws a «?» (`Hint` from `src/ui`) after the title of the full card, and the explanation opens on a line of its own under the head. Compact tiles have no «?».
 - The grey «how it is counted» notes under the charts (forecast, form, VO2max reps, aerobic base, HR zones, weeks, history, distances, Характеристики) moved there; «Прогноз 10 км» lost its «Як це пораховано» block for the same «?».
 - `.hint-t` now always takes its own line (it sat beside a short head on wide screens), the measure stays ≈68ch.
+
+## Синхронізація з COROS (з 05.12.2026, замість Strava)
+COROS → Intervals.icu (офіційна синхронізація) → цей застосунок. Сторінка артефакта не може звертатися до intervals.icu
+(CSP пускає лише сервіси артефакта), тому синхронізацію робить хмарне завдання проєкту «Run Plan: пробіжки з COROS
+(Intervals.icu)» (10:07 і 22:07 за Мадридом):
+1. читає з бази режим `syncreq/next` (`plan` | `redo` | `archive` | `day:YYYY-MM-DD`; кнопки на сторінці пишуть його і запускають завдання);
+2. зберігає колекції в папку, запускає `npm run icu-sync -- --db <папка> --out <папка> --mode <режим>`;
+3. пише кожен файл результату як новий документ `sync/<час>`; сторінка (`store/sync.ts`) застосовує записи і лишає 20 останніх рядків.
+
+Логіка днів (`src/sync/plan.ts`) та сама, що була для Strava: найдовша пробіжка дня = сесія (кола з інтервалів Intervals.icu,
+потужність з потоку, найкращі 5/10/21 км з потоку відстані, факти з потоку); інші того дня й поза планом = додатковий обсяг;
+архів = лише підсумки. Копія тієї самої пробіжки зі Strava (той самий день, ±0,3 км) замінюється, «не враховувати» зберігається.
+- Навантаження COROS в Intervals.icu немає: `corosLoad` оцінюється з посекундного пульсу (TRIMP, k = 3,5), `corosEst: true`.
+  На 42 пробіжках вересня–листопада 2026 середня похибка 5,6.
+- Погода: власна погода Intervals.icu, якщо акаунт її має (платна функція), інакше Open-Meteo в точці старту.
+  Безкоштовний ліміт Open-Meteo спільний для хмарної адреси і буває вичерпаний; тоді погода порожня і сторінка бере кліматичну норму.
+- Ключ: секрет середовища (Network secrets, host intervals.icu, заголовок Authorization: Basic). Для локальної перевірки `ICU_KEY=<ключ>`.
+- Пробіжки до 30.03.2025 є лише в старих записах зі Strava.

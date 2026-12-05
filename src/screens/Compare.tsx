@@ -88,12 +88,12 @@ function Diff({ A, B }: { A: Side; B: CmpRun }) {
     <thead><tr><th scope="col"><span class="vh">Показник</span></th><th scope="col" class="n"><i class="sw a" />{A.label}</th><th scope="col" class="n"><i class="sw b" />{dm(B.d)}</th><th scope="col" class="n">Різниця</th></tr></thead>
     <tbody>{R.map(({ r, a, b }) => <tr key={r.label}><td>{r.label}</td><td class="n num">{show(A, a, r)}</td><td class="n num"><b>{show(Bs, b, r)}</b></td><td class="n num"><Dl a={a} b={b} r={r} /></td></tr>)}</tbody>
   </table></div>
-  <p class="pf-note">Поправка на погоду: спека й вологість сповільнюють той самий біг; темп з поправкою показує, яким він був би при 15° і сухому повітрі.{norm && " «≈»: погоди зі Strava немає, взято середню температуру Валенсії на цю дату й годину."}</p></>;
+  <p class="pf-note">Поправка на погоду: спека й вологість сповільнюють той самий біг; темп з поправкою показує, яким він був би при 15° і сухому повітрі.{norm && " «≈»: погоди для цієї пробіжки немає, взято середню температуру Валенсії на цю дату й годину."}</p></>;
 }
 
 function Laps({ A, B }: { A: CmpRun; B: CmpRun }) {
   const m = cmpM.value, SA = steps(A, m), SB = steps(B, m);
-  if (!SA.length && !SB.length) return <Empty>Немає кіл зі Strava</Empty>;
+  if (!SA.length && !SB.length) return <Empty>Немає кіл з COROS</Empty>;
   const f = (v: number) => (m === "pace" ? fmtPace(v) + " /км" : Math.round(v) + " уд/хв");
   const at = (S: typeof SA, km: number) => S.find(s => s.a <= km && s.b >= km);
   return <>
@@ -125,7 +125,7 @@ export function Compare() {
   if (st === "loading") return <Empty>Читаю базу…</Empty>;
   if (st === "offline" || st === "error") return <Empty>База недоступна. Відкрий сторінку як артефакт у Claude.</Empty>;
   const p = cmpPair.value;
-  if (!p) return <Empty>Ще немає пробіжок зі Strava. Синхронізуй план на Головній.</Empty>;
+  if (!p) return <Empty>Ще немає пробіжок з COROS. Синхронізуй план на Головній.</Empty>;
   const { A, B } = p, pair = A?.d ? p.g.runs.find(r => r.d === A.d)! : null;
   return <>
     <h1 class="hub-head">Порівняння. <i>Однотипні пробіжки поруч: чи стало легше на тому самому темпі.</i></h1>

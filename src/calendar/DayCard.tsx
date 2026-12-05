@@ -1,5 +1,5 @@
 // The day card (in the calendar's window): three groups in one order, «Результат» → «План» → «Дії», shaped by the
-// day's phase. Ahead: the plan open, changes folded. Done: the Strava report and the record first, the plan folded,
+// day's phase. Ahead: the plan open, changes folded. Done: the run report and the record first, the plan folded,
 // two columns on a wide screen. Missed: «пропущено» and the record open. Race/start: the race plan first.
 import { useEffect, useState } from "preact/hooks";
 import type { ComponentChildren } from "preact";
@@ -15,7 +15,7 @@ import { days, dayByDate, today, zones, goal, threshold } from "../store/derived
 import { plan, journal, workouts } from "../store/data";
 import { athlete } from "../store/data";
 import { setLevel, plannedLevel, swapDays, moveToRest, markStart, revertDay, replaceDay, setActual, setExclude, logDay, addThreshold } from "../store/actions";
-import { pullDay, sync } from "../store/strava";
+import { pullDay, sync } from "../store/sync";
 import { go } from "../app/routes";
 import { typeOf, CAT, TYPE, RPE_TARGET } from "../domain/types";
 import { gen, kpis, splits, verdict, racePlan, type Tag } from "../domain/text";
@@ -169,13 +169,13 @@ function Actual({ day }: { day: Day }) {
   </section>;
 }
 
-/** Record the fact: from Strava, or pace, HR and RPE by hand. */
+/** Record the fact: from COROS (via Intervals.icu), or pace, HR and RPE by hand. */
 function Fact({ day, open }: { day: Day; open?: boolean }) {
   const J = day.journal, s = sync.value, saved = !!(day.run || (J && !needsJournal(J)));
   const t = typeOf(day.act), Z = zones.value!, p = toSec(J?.manual?.pace), v = !day.run && p ? verdict(day.act, p, Z) : null;
   return <details class="dc-sec dc-fact" open={open ?? (!saved || needsJournal(J))}>
     <summary class="card-title">{J && !needsJournal(J) ? `${[J.feel, typeof J.rpe === "number" ? `RPE ${J.rpe}` : null, J.legs ? `ноги ${J.legs}` : null].filter(Boolean).join(" · ")} · змінити` : "Записати, як пройшло"}</summary>
-    <div class="dc-row">{!day.run && <Button variant="ghost" disabled={s.busy} onClick={() => pullDay(day.date)}>Підтягнути зі Strava</Button>}{s.text && <span class="status" role="status">{s.text}</span>}
+    <div class="dc-row">{!day.run && <Button variant="ghost" disabled={s.busy} onClick={() => pullDay(day.date)}>Підтягнути з COROS</Button>}{s.text && <span class="status" role="status">{s.text}</span>}
       <Hint>Ті самі питання, що в чаті з тренером: запис з чату і ручний лягають в одні поля. Запис лише порівнюється з планом і план не змінює.</Hint></div>
     {v && <p class="status">{t.workLbl ?? "Темп"}: <T t={v} /></p>}
     <JournalForm key={day.date} day={day} />
@@ -240,7 +240,7 @@ export function DayCard({ day }: { day: Day }) {
     {day.type === "tt5k" && <TestResult day={day} />}
     {day.extras.length > 0 && <p class="label">Ще {day.extras.length} {plural(day.extras.length, "пробіжка", "пробіжки", "пробіжок")} цього дня: {day.extras.map(r => `${r.km.toFixed(1)} км`).join(", ")}. Вони йдуть у тижневий обсяг і навантаження.</p>}
   </> : ph === "missed" ? <>
-    <StatusLine tone="err">{day.journal?.skipped ? "Strava: пробіжки за цей день немає. У моделі навантаження день рахується як відпочинок." : "Пробіжки немає ні в Strava, ні в записі. Якщо бігав, підтягни її або запиши вручну."}</StatusLine>
+    <StatusLine tone="err">{day.journal?.skipped ? "COROS: пробіжки за цей день немає. У моделі навантаження день рахується як відпочинок." : "Пробіжки немає ні з COROS, ні в записі. Якщо бігав, підтягни її або запиши вручну."}</StatusLine>
     <Fact key={day.date} day={day} open />
   </> : ph === "today" ? <Fact key={day.date} day={day} open={false} /> : null;
   const actions = <>

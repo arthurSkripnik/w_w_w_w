@@ -90,7 +90,7 @@ export function vo2Pts(days: Day[]) {
 }
 export function vo2Note(pts: ReturnType<typeof vo2Pts>, next: string | null) {
   const si = pts.filter(p => p.t === "shortint");
-  if (!pts.length) return `Ще немає відрізків зі Strava.${next ? ` Перші інтервали ${next}.` : ""}`;
+  if (!pts.length) return `Ще немає відрізків з COROS.${next ? ` Перші інтервали ${next}.` : ""}`;
   if (si.length >= 2) {
     const a = si[si.length - 2], b = si[si.length - 1], dp = a.pace - b.pace, dh = a.hr && b.hr ? b.hr - a.hr : null;
     return `Останні два інтервальні: темп ${dp >= 0 ? "швидше" : "повільніше"} на ${Math.abs(Math.round(dp))} с/км${dh !== null ? `, пульс ${dh > 0 ? "+" : ""}${dh}` : ""}.${dp >= 0 && (dh === null || dh <= 2) ? " Прогрес." : ""}`;

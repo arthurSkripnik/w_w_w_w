@@ -8,7 +8,7 @@ import { athlete, goals, thresholds, runs, injuries, dbState } from "../store/da
 import { today, threshold, goal, zones, archive } from "../store/derived";
 import { sleepNorm, sleep7, injNow } from "../store/home";
 import { updateAthlete, setThresholdGoal, addInjury } from "../store/actions";
-import { sync, syncPlan, syncArchive, ARCH_FROM } from "../store/strava";
+import { sync, syncPlan, syncArchive, ARCH_FROM } from "../store/sync";
 import { routeArg } from "../app/routes";
 import { ZONE_NAME, type Injury } from "../data/schema";
 import { mmss, plural, dm, INJ_LVL } from "../domain/home";
@@ -120,7 +120,7 @@ function PaceZones() {
 }
 function HrZones() {
   const Z = zones.value; if (!Z) return <Card id="p-hr" n={N(5)} title="Пульсові зони" span={6}><Empty>Немає порогу.</Empty></Card>;
-  const src = Z.hrTops && Z.hrTops.length >= 4 ? "Зі Strava" : `Від пульсу порогу ${Z.thrHR}`;
+  const src = Z.hrTops && Z.hrTops.length >= 4 ? "З профілю атлета" : `Від пульсу порогу ${Z.thrHR}`;
   return <Card id="p-hr" n={N(5)} title="Пульсові зони" span={6} aside={<span class="label">{src}</span>}>
     <Table rowKey={r => r.z} rows={hrRows(Z)} cols={[
       { key: "z", title: "Зона", cell: r => <b>{r.z}</b> },
@@ -270,11 +270,11 @@ function Data() {
     <div class="pf-data">
       <div>
         <Button variant="ghost" disabled={s.busy} onClick={() => syncPlan(true)}>Перерахувати звіти</Button>
-        <p class="pf-note">Заново завантажує зі Strava всі пройдені дні й розбирає їх поточним алгоритмом. Тип дня, «не враховувати» і ручні правки зберігаються.</p>
+        <p class="pf-note">Заново завантажує з Intervals.icu (COROS) всі пройдені дні й розбирає їх поточним алгоритмом. Тип дня, «не враховувати» і ручні правки зберігаються.</p>
       </div>
       <div>
         <Button variant="ghost" disabled={s.busy} onClick={() => syncArchive()}>{arch ? "Оновити історію" : "Завантажити історію"}</Button>
-        <p class="pf-note">Пробіжки зі Strava від першої з COROS ({dm(ARCH_FROM)}.{ARCH_FROM.slice(0, 4)}) до початку плану, лише підсумки. Вони дають «Формі» звичне навантаження.
+        <p class="pf-note">Пробіжки з Intervals.icu від першої з COROS ({dm(ARCH_FROM)}.{ARCH_FROM.slice(0, 4)}) до початку плану, лише підсумки. Вони дають «Формі» звичне навантаження. Пробіжки до 30.03.2025 є лише в старих записах зі Strava.
           {arch ? ` Зараз у базі ${arch.n} ${plural(arch.n, "пробіжка", "пробіжки", "пробіжок")} з ${dm(arch.from)}.${arch.from.slice(0, 4)}.` : " Ще не завантажено."}</p>
       </div>
     </div>

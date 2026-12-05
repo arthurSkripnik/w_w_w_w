@@ -239,7 +239,7 @@ export function Kit() {
               error={/^\d{1,2}:[0-5]\d$/.test(thr) ? undefined : "Формат хв:с, наприклад 3:40"} hint="Зони перерахуються від цього значення" />
             <StatusLine tag="готово">Додано 3 пробіжки, без пробіжки 1 день</StatusLine>
             <StatusLine tone="acc" tag="увага">Пульс вище стелі 154 на легкому дні</StatusLine>
-            <StatusLine tone="err" tag="помилка">Strava просить зачекати, спробуй через хвилину</StatusLine>
+            <StatusLine tone="err" tag="помилка">Забагато запитів. Спробуй через хвилину</StatusLine>
             <Empty>Порожній стан: що з'явиться тут і коли</Empty>
           </div>
         </Card>

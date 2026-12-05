@@ -101,7 +101,8 @@ export const PlanDay = z.object({
   changes: z.array(PlanChange).default([]),
 });
 
-// ---- runs/<stravaId> -----------------------------------------------------
+// ---- runs/<id> -------------------------------------------------------------
+// The id is the Strava activity id for runs synced before December 2026, the Intervals.icu id ("i…") after.
 const Part = z.object({ t: z.number(), km: z.number(), pace: z.number().nullable(), hr: z.number().nullable() });
 /** Facts measured from the second-by-second stream at import; the stream itself is not kept. */
 const StreamFacts = z.object({
@@ -116,7 +117,8 @@ const StreamFacts = z.object({
   blocks: z.array(z.object({ z2: Part.nullable(), z3: Part.nullable() })).optional(),
 });
 export const Run = z.object({
-  stravaId: z.string(),
+  stravaId: z.string(),                                 // the document id (Strava or Intervals.icu), kept under its first name
+  icuId: z.string().optional(),                         // set when the run came from Intervals.icu
   date: isoDate,
   startHour: z.number().optional(),
   name: z.string().optional(),
@@ -124,12 +126,13 @@ export const Run = z.object({
   movingSec: sec,
   hr: z.number().optional(),
   corosLoad: z.number().optional(),
+  corosEst: z.boolean().optional(),                     // corosLoad estimated from the HR stream (Intervals.icu has no COROS load)
   laps: z.array(z.object({ sec, m: z.number(), hr: z.number().nullable(), w: z.number().nullable() })).optional(),
   weather: z.record(z.string(), z.unknown()).nullable().optional(),
   planDate: isoDate.optional(),                         // the plan day this run reports on
   extra: z.boolean().optional(),                        // a second, short run that day
   exclude: z.boolean().optional(),                      // leave out of analysis
-  best: z.object({ k5: z.number().optional(), k10: z.number().optional(), k21: z.number().optional() }).optional(), // Strava best efforts, s
+  best: z.object({ k5: z.number().optional(), k10: z.number().optional(), k21: z.number().optional() }).optional(), // best efforts, s
   stream: StreamFacts.optional(),
   source: z.enum(["plan", "archive"]).optional(),       // archive: before the plan, summary only
 });

@@ -1,7 +1,7 @@
 import { Button } from "../ui";
 import { days, form, aerobic, zones, threshold, goal, today, nextDay, archive } from "../store/derived";
 import { dbState } from "../store/data";
-import { sync, syncPlan, syncArchive, ARCH_FROM } from "../store/strava";
+import { sync, syncPlan, syncArchive, ARCH_FROM } from "../store/sync";
 import { fmtPace } from "../domain/util";
 import { ZONE_NAME } from "../data/schema";
 
@@ -41,7 +41,7 @@ export function StoreCheck() {
         <Row label="Архів" val={arch ? `${arch.n} пробіжок з ${dm(arch.from)}.${arch.from.slice(2, 4)}, ${arch.weeks.length} тижнів` : `не завантажено (з ${dm(ARCH_FROM)}.${ARCH_FROM.slice(2, 4)} до початку плану)`} s={arch ? "ok" : "wait"} tag={arch ? "OK" : "—"} />
       </div>
       <div class="check">
-        <h2 class="label check-title">Strava</h2>
+        <h2 class="label check-title">Intervals.icu</h2>
         <div class="actions">
           <Button disabled={s.busy} onClick={() => syncPlan(false)}>Синхронізувати план</Button>
           <Button variant="ghost" disabled={s.busy} onClick={() => syncArchive()}>{arch ? "Оновити архів" : "Завантажити архів"}</Button>

@@ -27,7 +27,7 @@ export function gen(type: string, lvl: number, Z: Zones): Steps {
     case "shortint": return { warmup: "15–20 хв легко і 3–4 прискорення.", cooldown: "10–15 хв легко.", main: `${R.n} × 2–3 хв у швидкому темпі ${zr("z3")}, пульс ≈${hr + 8}–${hr + 14}. Між ними 2–3 хв легко.`, note: "Найважче тренування тижня. Якщо важко, скороти кількість повторів, а не темп." };
     case "longint": return { warmup: "15–20 хв легко.", cooldown: "10 хв легко.", main: `${R.n} × 6–8 хв у пороговому темпі ${zr("z2")}, пульс ≈${hr}. Між ними 2–3 хв легко.`, note: "Темп, який ти втримав би приблизно 20 хв. Головне тренування для порогу." };
     case "mixedint": return { warmup: "15–20 хв легко.", cooldown: "10 хв легко.", main: `${R.n} ${plural(R.n, "блок", "блоки", "блоків")}: ${R.z2} хв у пороговому темпі ${zr("z2")}, потім ${R.z3} хв у швидкому ${zr("z3")}. Між блоками ${R.rest} хв легко.`, note: "Поєднує поріг і швидкість в одному тренуванні." };
-    case "start": return { warmup: "15–20 хв легко і 3–4 прискорення.", cooldown: "10–15 хв легко.", main: "Старт на результат: паркран, забіг чи контрольна. Після нього Strava підтягне найкращі 5 км, 10 км або півмарафон, і результат піде в прогноз «за фактом».", note: "День до і день після старту стають відновлювальними." };
+    case "start": return { warmup: "15–20 хв легко і 3–4 прискорення.", cooldown: "10–15 хв легко.", main: "Старт на результат: паркран, забіг чи контрольна. Після нього синхронізація знайде найкращі 5 км, 10 км або півмарафон, і результат піде в прогноз «за фактом».", note: "День до і день після старту стають відновлювальними." };
     case "race": return { warmup: "15–20 хв легко і кілька прискорень за 30–40 хв до старту.", cooldown: "10–15 хв легко або пішки.", main: `10 км. Перші 2 км ≈${race}/км, стримано. Далі рівно ${race}/км, останні 2 км на що вистачить.`, note: "Тиждень перед стартом лише легкі й короткі тренування, нічого нового." };
     case "tt5k": {
       const now5 = Z.thrPace / K5_TO_THR, goal5 = Z.race / K5_TO_10K;
@@ -65,7 +65,7 @@ export function kpis(type: string, lvl: number, Z: Zones, hrFromStrava: boolean)
     }
   }
   const hr = Z.thrHR;
-  if (w === "z1" || w === "rec") out.push({ lbl: "Пульс", val: `до ${hrCeil(Z)}`, sub: hrFromStrava ? "уд/хв, верх пульсової Z2 у Strava" : "уд/хв, 0.88 × поріг" });
+  if (w === "z1" || w === "rec") out.push({ lbl: "Пульс", val: `до ${hrCeil(Z)}`, sub: hrFromStrava ? "уд/хв, верх пульсової Z2 з профілю" : "уд/хв, 0.88 × поріг" });
   if (hr && type === "longint") out.push({ lbl: "Пульс на відрізках", val: `≈${hr}`, sub: "уд/хв, як на порозі" });
   if (hr && type === "shortint") out.push({ lbl: "Пульс на відрізках", val: `${hr + 8}–${hr + 14}`, sub: "уд/хв, вище порогу" });
   return out;
@@ -161,11 +161,11 @@ export function findings(rep: Report, planType: string, lvl: number, Z: Zones, o
   } else if (rep.tmpl === "test") {
     const wk = rep.work as (Part & { km: number }) | null;
     if (wk && wk.pace) { const p = wk.pace, km = wk.km, k5 = km === 5;
-      say(`${k5 ? "5 км" : km === 10 ? "10 км" : "Півмарафон"}: ${mmss(wk.t)} (${fmtPace(p)} /км)${type === "start" ? ", найкращий відрізок у Strava" : ""}.`, verdict(type, p, Z));
+      say(`${k5 ? "5 км" : km === 10 ? "10 км" : "Півмарафон"}: ${mmss(wk.t)} (${fmtPace(p)} /км)${type === "start" ? ", найкращий відрізок пробіжки" : ""}.`, verdict(type, p, Z));
       say(k5 ? `Це ≈${mmss(p * K5_TO_10K * 10)} на 10 км і поріг ≈${fmtPace(p * K5_TO_THR)} /км.` : km === 10 ? `Поріг за цим результатом ≈${fmtPace(p / THR_TO_10K)} /км.` : `За формулою Ріґеля це ≈${mmss(eq10(km, wk.t) * 10)} на 10 км.`);
       if (rep.splits && rep.splits.length >= 3) { const a = rep.splits[0], b = rep.splits[rep.splits.length - 1], sp = Math.max(...rep.splits) - Math.min(...rep.splits);
         say(`По кілометрах: ${rep.splits.map(fmtPace).join(" · ")}. ${sp <= 8 ? "Рівно." : b > a + 5 ? "Кінець повільніший: старт був зашвидкий." : `Розкид ${sp} с/км.`}`, sp <= 8 ? { tag: "рівно", tone: "ink" } : null); }
-    } else say(type === "start" ? "Strava не знайшла найкращих 5 км, 10 км чи півмарафону в цій пробіжці." : "Strava не дала найкращого результату на цю дистанцію. Запиши час вручну.");
+    } else say(type === "start" ? "У цій пробіжці немає найкращих 5 км, 10 км чи півмарафону." : "Найкращого результату на цю дистанцію немає. Запиши час вручну.");
   } else if (rep.tmpl === "progression") {
     const wk = rep.work;
     if (!wk) say("Не знайшов прискорення наприкінці: темп рівний усю пробіжку.");
